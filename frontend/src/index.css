@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Tema fixo: preto de fundo, branco nos elementos de destaque */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-hover: #171717;
+  --color-line: #262626;
+  --color-ink: #fafafa;
+  --color-ink-muted: #a3a3a3;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-bg text-ink antialiased;
+}
+
+.eyebrow {
+  @apply text-[11px] font-medium uppercase tracking-wider text-neutral-500;
+}
