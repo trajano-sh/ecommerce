@@ -89,7 +89,6 @@ export default function UsersPage() {
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">Usuários</h1>
-          <p className="mt-1 text-ink-muted">Quem tem acesso ao sistema. Disponível só para administradores.</p>
         </div>
         <button
           onClick={openCreate}
@@ -117,7 +116,6 @@ export default function UsersPage() {
         {error ? (
           <div className="p-10 text-center">
             <p className="font-medium text-red-400">{error}</p>
-            <p className="mt-1 text-sm text-ink-muted">Confira se o backend está rodando em localhost:8080.</p>
           </div>
         ) : loading && users.length === 0 ? (
           <p className="p-10 text-center text-neutral-500">Carregando…</p>

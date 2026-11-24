@@ -23,3 +23,7 @@ admin:
   name: ${ADMIN_NAME}
   email: ${ADMIN_EMAIL}
   password: ${ADMIN_PASSWORD}
+  socio:
+    name: ${ADMIN_SOCIO_NAME}
+    email: ${ADMIN_SOCIO_EMAIL}
+    password: ${ADMIN_SOCIO_PASSWORD}
