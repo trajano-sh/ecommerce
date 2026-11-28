@@ -34,9 +34,6 @@ public class ProductMapper {
 
         if (request.nome() != null) product.setNome(request.nome());
 
-        if (request.precoVenda() != null) product.setPrecoVenda(request.precoVenda());
-
-        if (request.quantidadeEstoque() != null) product.setQuantidadeEstoque(request.quantidadeEstoque());
         return product;
     }
 }

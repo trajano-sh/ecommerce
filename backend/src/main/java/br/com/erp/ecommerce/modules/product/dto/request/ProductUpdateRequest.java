@@ -11,15 +11,6 @@ public record ProductUpdateRequest(
         String nome,
 
         @Size(max = 60, message = "O SKU deve ter no máximo 60 caracteres")
-        String sku,
-
-        @DecimalMin(value = "0.01", message = "O preço de venda deve ser maior que zero")
-        BigDecimal precoVenda,
-
-        @PositiveOrZero(message = "O custo unitario não pode ser negativo")
-        BigDecimal custoUnitario,
-
-        @PositiveOrZero(message = "A quantidade em estoque não pode ser negativa")
-        Integer quantidadeEstoque
+        String sku
 ) {
 }

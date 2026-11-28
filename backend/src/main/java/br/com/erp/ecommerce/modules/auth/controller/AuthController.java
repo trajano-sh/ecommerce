@@ -23,7 +23,7 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
-    @PostMapping("/register")
+    @PostMapping("/registrar")
     public ResponseEntity<Void> register(@RequestBody @Valid UserRequest request){
         authService.register(request);
         return ResponseEntity.noContent().build();

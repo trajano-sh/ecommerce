@@ -1,5 +1,6 @@
 package br.com.erp.ecommerce.modules.product.domain;
 
+import br.com.erp.ecommerce.core.exception.BadRequestException;
 import br.com.erp.ecommerce.core.persistence.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -37,4 +38,20 @@ public class Product extends AuditableEntity {
 
     @Column(name = "ativo")
     private Boolean ativo = true;
+
+    public void downStock(int quantity) {
+        if (quantity <= 0) throw new BadRequestException("Quantidade nao pode ser menor que zero");
+        if (quantidadeEstoque < quantity) throw new BadRequestException("Estoque insuficiente.");
+        quantidadeEstoque -= quantity;
+    }
+
+    public void returnStock(int quantidade) {
+        if (quantidade <= 0) throw new IllegalArgumentException("Quantidade deve ser maior que zero.");
+        quantidadeEstoque += quantidade;
+    }
+
+    public void addStock(int quantity) {
+        if (quantity <= 0) throw new BadRequestException("Quantidade nao pode ser menor que zero");
+        quantidadeEstoque += quantity;
+    }
 }

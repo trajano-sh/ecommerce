@@ -46,7 +46,7 @@ public class Purchase extends AuditableEntity {
         item.setPurchase(this);
     }
 
-    public void removeItem(PurchaseItem item) {
+    public void deleteItem(PurchaseItem item) {
         items.remove(item);
         item.setPurchase(null);
     }

@@ -6,6 +6,7 @@ import br.com.erp.ecommerce.core.util.PageResponse;
 import br.com.erp.ecommerce.modules.product.domain.Product;
 import br.com.erp.ecommerce.modules.product.dto.request.ProductRequest;
 import br.com.erp.ecommerce.modules.product.dto.request.ProductUpdateRequest;
+import br.com.erp.ecommerce.modules.product.dto.request.StockEntryRequest;
 import br.com.erp.ecommerce.modules.product.dto.response.ProductResponse;
 import br.com.erp.ecommerce.modules.product.mapper.ProductMapper;
 import br.com.erp.ecommerce.modules.product.repository.ProductRepository;
@@ -27,9 +28,8 @@ public class ProductService {
 
     @Transactional
     public ProductResponse create(ProductRequest request) {
-        if (repository.existsBySku(request.sku())) {
+        if (repository.existsBySku(request.sku()))
             throw new BusinessException("Codigo sku ja existe no banco de dados.", HttpStatus.CONFLICT);
-        }
 
         Product product = mapper.toEntity(request);
 
@@ -44,38 +44,42 @@ public class ProductService {
     }
 
     @Transactional
+    public ProductResponse findBySku(String sku) {
+        return mapper.fromEntity(repository.findBySku(sku));
+    }
+
+    @Transactional
     public ProductResponse update(Long productId, ProductUpdateRequest request) {
         Product product = findByProductIdLock(productId);
 
-        if (request.sku() != null && !request.sku().equals(product.getSku())
-                && repository.existsBySku(request.sku())) {
-            throw new BusinessException("Codigo sku ja existe no banco de dados.", HttpStatus.CONFLICT);
-        }
-
-        int estoqueAtual = product.getQuantidadeEstoque() != null ? product.getQuantidadeEstoque() : 0;
-        BigDecimal custoAtual = product.getCustoMedio() != null ? product.getCustoMedio() : BigDecimal.ZERO;
-
-        int qtdAdicionada = request.quantidadeEstoque() != null ? request.quantidadeEstoque() : 0;
-        BigDecimal custoUnitarioCompra = request.custoUnitario() != null ? request.custoUnitario() : custoAtual;
-
-        int novoEstoque = estoqueAtual + qtdAdicionada;
-
-        BigDecimal novoCustoMedio;
-        if (novoEstoque > 0) {
-            BigDecimal custoEstoqueAtual = custoAtual.multiply(BigDecimal.valueOf(estoqueAtual));
-            BigDecimal custoNovaCompra = custoUnitarioCompra.multiply(BigDecimal.valueOf(qtdAdicionada));
-            novoCustoMedio = custoEstoqueAtual.add(custoNovaCompra)
-                    .divide(BigDecimal.valueOf(novoEstoque), 2, RoundingMode.HALF_UP);
-        } else {
-            novoCustoMedio = BigDecimal.ZERO;
+        if (request.sku() != null && !request.sku().equals(product.getSku()) && repository.existsBySku(request.sku())) {
+            throw new BusinessException("Código SKU já existe no banco de dados.", HttpStatus.CONFLICT);
         }
 
         mapper.updateEntity(product, request);
-        product.setQuantidadeEstoque(novoEstoque);
-        product.setCustoMedio(novoCustoMedio);
+        return mapper.fromEntity(repository.save(product));
+    }
 
-        Product saved = repository.save(product);
-        return mapper.fromEntity(saved);
+    @Transactional
+    public ProductResponse registerEntry(Long productId, StockEntryRequest request) {
+        if (request.quantidade() <= 0)
+            throw new BusinessException("Quantidade deve ser maior que zero.", HttpStatus.BAD_REQUEST);
+
+        if (request.custoUnitario() == null || request.custoUnitario().signum() < 0)
+            throw new BusinessException("Custo unitário inválido.", HttpStatus.BAD_REQUEST);
+
+        Product product = findByProductIdLock(productId);
+
+        int estoqueAtual = product.getQuantidadeEstoque();
+        int novoEstoque = estoqueAtual + request.quantidade();
+
+        BigDecimal valorAtual = product.getCustoMedio().multiply(BigDecimal.valueOf(estoqueAtual));
+        BigDecimal valorEntrada = request.custoUnitario().multiply(BigDecimal.valueOf(request.quantidade()));
+
+        product.setCustoMedio(valorAtual.add(valorEntrada).divide(BigDecimal.valueOf(novoEstoque), 2, RoundingMode.HALF_UP));
+        product.setQuantidadeEstoque(novoEstoque);
+
+        return mapper.fromEntity(repository.save(product));
     }
 
     @Transactional
@@ -95,7 +99,7 @@ public class ProductService {
         return repository.findById(productId).orElseThrow(() -> new NotFoundException("Produto nao encotrado."));
     }
 
-    private Product findByProductIdLock(Long productId){
+    private Product findByProductIdLock(Long productId) {
         return repository.findByIdForUpdate(productId).orElseThrow(() -> new NotFoundException("Produto nao encotrado."));
     }
 }

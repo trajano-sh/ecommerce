@@ -5,7 +5,6 @@ import br.com.erp.ecommerce.core.util.PageResponse;
 import br.com.erp.ecommerce.modules.product.domain.Product;
 import br.com.erp.ecommerce.modules.product.repository.ProductRepository;
 import br.com.erp.ecommerce.modules.purchase.domain.Purchase;
-import br.com.erp.ecommerce.modules.purchase.domain.PurchaseItem;
 import br.com.erp.ecommerce.modules.purchase.dto.request.PurchaseItemRequest;
 import br.com.erp.ecommerce.modules.purchase.dto.request.PurchaseRequest;
 import br.com.erp.ecommerce.modules.purchase.dto.request.PurchaseUpdateRequest;
@@ -32,12 +31,22 @@ public class PurchaseService {
 
     @Transactional
     public PurchaseResponse create(PurchaseRequest request) {
-        List<Long> productIds = request.itens().stream().map(PurchaseItemRequest::produtoId).distinct().toList();
-
-        Map<Long, Product> productsById = productRepository.findAllById(productIds).stream().collect(Collectors.toMap(Product::getId, Function.identity()));
+        Map<Long, Product> productsById = loadProducts(request.itens());
         Purchase purchase = mapper.toEntity(request, productsById);
-        Purchase savedPurchase = repository.save(purchase);
-        return mapper.fromEntity(savedPurchase);
+        return mapper.fromEntity(repository.save(purchase));
+    }
+
+    @Transactional
+    public PurchaseResponse update(Long purchaseId, PurchaseUpdateRequest request) {
+        Map<Long, Product> productsById = loadProducts(request.itens());
+        Purchase purchase = findPurchaseById(purchaseId);
+        mapper.updateEntity(purchase, request, productsById);
+        return mapper.fromEntity(purchase);
+    }
+
+    @Transactional
+    public void delete(Long purchaseId) {
+        repository.delete(findPurchaseById(purchaseId));
     }
 
     public PageResponse<PurchaseResponse> listAll(Pageable pageable) {
@@ -48,25 +57,17 @@ public class PurchaseService {
         return mapper.fromEntity(findPurchaseById(purchaseId));
     }
 
-    @Transactional
-    public void delete(Long purchaseId) {
-        Purchase purchase = findPurchaseById(purchaseId);
-        for (PurchaseItem item : purchase.getItems()) {
-            purchase.removeItem(item);
-        }
-        repository.delete(purchase);
-    }
-
-    public PurchaseResponse update(Long purchaseId, PurchaseUpdateRequest request) {
-        List<Long> productIds = request.itens().stream().map(PurchaseItemRequest::produtoId).distinct().toList();
-
-        Map<Long, Product> productsById = productRepository.findAllById(productIds).stream().collect(Collectors.toMap(Product::getId, Function.identity()));
-        Purchase purchase = findPurchaseById(purchaseId);
-        Purchase newPurchase = repository.save(mapper.updateEntity(purchase, request, productsById));
-        return mapper.fromEntity(newPurchase);
-    }
-
     private Purchase findPurchaseById(Long purchaseId) {
-        return repository.findById(purchaseId).orElseThrow(() -> new NotFoundException("Compra nao foi encotrada."));
+        return repository.findById(purchaseId).orElseThrow(() -> new NotFoundException("Compra não foi encotrada."));
+    }
+
+    private Map<Long, Product> loadProducts(List<PurchaseItemRequest> itens) {
+        List<Long> ids = itens.stream().map(PurchaseItemRequest::produtoId).distinct().toList();
+
+        Map<Long, Product> productsById = productRepository.findAllById(ids).stream().collect(Collectors.toMap(Product::getId, Function.identity()));
+
+        if (productsById.size() != ids.size())
+            throw new NotFoundException("Um ou mais produtos nao foram encontrados.");
+        return productsById;
     }
 }

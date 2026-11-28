@@ -34,8 +34,7 @@ public class AuthService {
         if (!userRepository.existsByEmail(request.email())) {
             throw new NotFoundException("Email nao existe.");
         }
-        var usernamePassword = new UsernamePasswordAuthenticationToken(request.email(), request.password());
-        var auth = authenticationManager.authenticate(usernamePassword);
+        var auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.email(), request.password()));
         var token = tokenService.generatetoken((User) auth.getPrincipal());
         return authMapper.fromEntity(token);
     }

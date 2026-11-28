@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/expenses")
+@RequestMapping("/api/v1/despesas")
 public class ExpenseController {
     private final ExpenseService service;
 
@@ -46,7 +46,7 @@ public class ExpenseController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/statistics")
+    @GetMapping("/estatisticas")
     public ResponseEntity<ExpenseStatisticsResponse> sum(){
         return ResponseEntity.ok(service.getStatistics());
     }

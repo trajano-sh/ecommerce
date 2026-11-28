@@ -12,14 +12,13 @@ import br.com.erp.ecommerce.modules.sale.dto.request.SaleUpdateRequest;
 import br.com.erp.ecommerce.modules.sale.dto.response.SaleResponse;
 import br.com.erp.ecommerce.modules.sale.mapper.SaleItemMapper;
 import br.com.erp.ecommerce.modules.sale.mapper.SaleMapper;
-import br.com.erp.ecommerce.modules.sale.repository.SaleItemRepository;
 import br.com.erp.ecommerce.modules.sale.repository.SaleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.util.Comparator;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +26,6 @@ import java.math.BigDecimal;
 public class SaleService {
 
     private final SaleRepository saleRepository;
-    private final SaleItemRepository saleItemRepository;
     private final ProductRepository productRepository;
     private final SaleMapper mapper;
     private final SaleItemMapper saleItemMapper;
@@ -36,54 +34,23 @@ public class SaleService {
     public SaleResponse create(SaleRequest request) {
         Sale sale = mapper.toEntity(request);
 
-        for (SaleItemRequest itemRequest : request.itens()) {
-            Product product = productRepository.findById(itemRequest.productId()).orElseThrow(() -> new NotFoundException("Produto não encontrado: " + itemRequest.productId()));
+        request.itens().stream().sorted(Comparator.comparing(SaleItemRequest::productId)).forEach(item -> addItem(sale, item.productId(), item));
 
-            if (product.getQuantidadeEstoque() < itemRequest.quantidade()) {
-                throw new IllegalArgumentException("Estoque insuficiente para o produto: " + product.getNome());
-            }
-            BigDecimal custoUnitario = product.getCustoMedio();
-
-            SaleItem item = saleItemMapper.toEntity(itemRequest, sale, product);
-            item.setCustoUnitario(custoUnitario);
-            item.calcularTotais();
-
-            sale.addItem(item);
-
-            product.setQuantidadeEstoque(product.getQuantidadeEstoque() - itemRequest.quantidade());
-        }
-
-        Sale savedSale = saleRepository.save(sale);
-        return mapper.fromEntity(savedSale);
+        return mapper.fromEntity(saleRepository.save(sale));
     }
 
     @Transactional
     public SaleResponse update(Long saleId, SaleUpdateRequest request) {
         Sale sale = findBySaleId(saleId);
         mapper.updateEntity(sale, request);
-        saleRepository.save(sale);
         return mapper.fromEntity(sale);
     }
 
     @Transactional
     public SaleResponse addSaleItem(Long saleId, Long productId, SaleItemRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(() -> new NotFoundException("Produto não encontrado."));
-
         Sale sale = findBySaleId(saleId);
-
-        if (product.getQuantidadeEstoque() < request.quantidade())
-            throw new IllegalArgumentException("Estoque insuficiente para o produto: " + product.getNome());
-
-        SaleItem saleItem = saleItemMapper.toEntity(request, sale, product);
-
-        sale.addItem(saleItem);
-        product.setQuantidadeEstoque(product.getQuantidadeEstoque() - request.quantidade());
-
-        if (sale.getValorBruto() != null) sale.setValorBruto(sale.getValorBruto().add(saleItem.getSubtotal()));
-
-
-        Sale savedSale = saleRepository.save(sale);
-        return mapper.fromEntity(savedSale);
+        addItem(sale, productId, request);
+        return mapper.fromEntity(saleRepository.save(sale));
     }
 
     public PageResponse<SaleResponse> listAll(Pageable pageable) {
@@ -98,12 +65,24 @@ public class SaleService {
     public void delete(Long saleId) {
         Sale sale = findBySaleId(saleId);
 
-        for (SaleItem item : sale.getItems()) {
-            Product product = item.getProduct();
-            product.setQuantidadeEstoque(product.getQuantidadeEstoque() + item.getQuantidade());
-        }
+        sale.getItems().stream().sorted(Comparator.comparing((SaleItem item) -> item.getProduct().getId())).forEach(item -> findProductForUpdate(item.getProduct().getId()).returnStock(item.getQuantidade()));
 
         saleRepository.delete(sale);
+    }
+
+    private void addItem(Sale sale, Long productId, SaleItemRequest itemRequest) {
+        Product product = findProductForUpdate(productId);
+        product.downStock(itemRequest.quantidade());
+
+        SaleItem item = saleItemMapper.toEntity(itemRequest, sale, product);
+        item.setCustoUnitario(product.getCustoMedio());
+        item.calcularTotais();
+
+        sale.addItem(item);
+    }
+
+    private Product findProductForUpdate(Long productId) {
+        return productRepository.findByIdForUpdate(productId).orElseThrow(() -> new NotFoundException("Produto não encontrado: " + productId));
     }
 
     private Sale findBySaleId(Long saleId) {

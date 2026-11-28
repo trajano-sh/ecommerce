@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/sales")
+@RequestMapping("/api/v1/vendas")
 public class SaleController {
     private final SaleService service;
 
@@ -25,8 +25,8 @@ public class SaleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
-    @PostMapping("/{saleId}/items/products/{productId}")
-    public ResponseEntity<SaleResponse> create(@PathVariable Long saleId, @PathVariable Long productId, @RequestBody @Valid SaleItemRequest request) {
+    @PostMapping("/{saleId}/itens/produtos/{productId}")
+    public ResponseEntity<SaleResponse> createItem(@PathVariable Long saleId, @PathVariable Long productId, @RequestBody @Valid SaleItemRequest request) {
         return ResponseEntity.ok(service.addSaleItem(saleId, productId, request));
     }
 

@@ -14,6 +14,6 @@ export interface ProductPayload {
   nome: string
   sku: string
   precoVenda: number
-  custoMedio: number
+  custoUnitario: number
   quantidadeEstoque: number
 }

@@ -15,16 +15,16 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/users")
+@RequestMapping("/api/v1/usuarios")
 public class UserController {
     private final UserService userService;
 
-    @PutMapping("/me")
+    @PutMapping("/eu")
     public ResponseEntity<UserResponse> update(@AuthenticationPrincipal User user, @RequestBody @Valid UserUpdateRequest request) {
         return ResponseEntity.ok(userService.update(user, request));
     }
 
-    @GetMapping("/me")
+    @GetMapping("/eu")
     public ResponseEntity<UserResponse> me(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(userService.me(user));
     }
