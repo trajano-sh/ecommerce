@@ -16,4 +16,6 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
       AND (:fim IS NULL OR s.dataVenda <= :fim)
 """)
     BigDecimal sumValorTotal(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    boolean existsByCodigoPorPedidoExterno(String codigoPorPedidoExterno);
 }

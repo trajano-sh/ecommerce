@@ -9,6 +9,7 @@ import br.com.erp.ecommerce.modules.purchase.dto.request.PurchaseUpdateRequest;
 import br.com.erp.ecommerce.modules.purchase.dto.response.PurchaseItemResponse;
 import br.com.erp.ecommerce.modules.purchase.dto.response.PurchaseResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,55 +24,38 @@ public class PurchaseMapper {
         Objects.requireNonNull(productsById, "Mapa de produtos não pode ser nulo.");
 
         Purchase purchase = new Purchase();
-        purchase.setFornecedor(request.fornecedor());
-        purchase.setNumeroNota(request.numeroNota());
+        purchase.setFornecedor(request.fornecedor().trim());
+        purchase.setNumeroNota(request.numeroNota().trim());
         purchase.setDataCompra(request.dataCompra());
         purchase.setValorFrete(request.valorFrete());
         purchase.setValorTotal(request.valorTotal());
 
-        List<PurchaseItemRequest> itens = request.itens() != null ? request.itens() : List.of();
-        for (PurchaseItemRequest itemRequest : itens) {
+        for (PurchaseItemRequest itemRequest : request.itens()) {
             Product product = productsById.get(itemRequest.produtoId());
             if (product == null) {
                 throw new IllegalArgumentException("Produto não encontrado para o ID: " + itemRequest.produtoId());
             }
 
             PurchaseItem purchaseItem = new PurchaseItem();
-            purchaseItem.setPurchase(purchase);
             purchaseItem.setProduct(product);
             purchaseItem.setQuantidade(itemRequest.quantidade());
             purchaseItem.setCustoUnitario(itemRequest.custoUnitario());
             purchaseItem.calcularSubtotal();
-            purchase.addItem(purchaseItem);
+            purchase.addItem(purchaseItem); // addItem já define purchaseItem.purchase
         }
 
         return purchase;
     }
 
-    public Purchase updateEntity(Purchase purchase, PurchaseUpdateRequest request, Map<Long, Product> productsById) {
+    /** Atualiza só o cabeçalho. Itens são imutáveis (alteram estoque e custo médio). Campos nulos/em branco são ignorados. */
+    public Purchase updateEntity(Purchase purchase, PurchaseUpdateRequest request) {
+        Objects.requireNonNull(purchase, "Compra não pode ser nula.");
+        Objects.requireNonNull(request, "PurchaseUpdateRequest não pode ser nulo.");
 
-        Objects.requireNonNull(request, "PurchaseRequest não pode ser nulo.");
-        Objects.requireNonNull(productsById, "Mapa de produtos não pode ser nulo.");
-        if (request.fornecedor() != null) purchase.setFornecedor(request.fornecedor());
-        if (request.numeroNota() != null) purchase.setNumeroNota(request.numeroNota());
+        if (StringUtils.hasText(request.fornecedor())) purchase.setFornecedor(request.fornecedor().trim());
+        if (StringUtils.hasText(request.numeroNota())) purchase.setNumeroNota(request.numeroNota().trim());
         if (request.dataCompra() != null) purchase.setDataCompra(request.dataCompra());
         if (request.valorFrete() != null) purchase.setValorFrete(request.valorFrete());
-        if (request.valorTotal() != null) purchase.setValorTotal(request.valorTotal());
-        List<PurchaseItemRequest> itens = request.itens() != null ? request.itens() : List.of();
-        for (PurchaseItemRequest itemRequest : itens) {
-            Product product = productsById.get(itemRequest.produtoId());
-            if (product == null) {
-                throw new IllegalArgumentException("Produto não encontrado para o ID: " + itemRequest.produtoId());
-            }
-
-            PurchaseItem purchaseItem = new PurchaseItem();
-            purchaseItem.setPurchase(purchase);
-            purchaseItem.setProduct(product);
-            purchaseItem.setQuantidade(itemRequest.quantidade());
-            purchaseItem.setCustoUnitario(itemRequest.custoUnitario());
-            purchaseItem.calcularSubtotal();
-            purchase.addItem(purchaseItem);
-        }
         return purchase;
     }
 
@@ -91,9 +75,10 @@ public class PurchaseMapper {
             return null;
         }
 
-        List<PurchaseItemResponse> itens = purchase.getItems() != null ? purchase.getItems().stream().map(this::fromEntity).toList() : Collections.emptyList();
+        List<PurchaseItemResponse> itens = purchase.getItems() != null
+                ? purchase.getItems().stream().map(this::fromEntity).toList()
+                : Collections.emptyList();
 
         return new PurchaseResponse(purchase.getId(), purchase.getFornecedor(), purchase.getNumeroNota(), purchase.getDataCompra(), purchase.getValorFrete(), purchase.getValorTotal(), itens);
     }
 }
-

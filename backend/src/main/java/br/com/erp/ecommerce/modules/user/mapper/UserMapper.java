@@ -14,7 +14,7 @@ public class UserMapper {
         user.setNome(request.nome());
         user.setEmail(request.email());
         user.setPassword(encryptedPassword);
-        user.setUserRole(UserRole.ADMIN);
+        user.setUserRole(UserRole.USER);
         return user;
     }
 

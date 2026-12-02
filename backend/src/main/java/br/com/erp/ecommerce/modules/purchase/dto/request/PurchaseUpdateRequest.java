@@ -1,11 +1,12 @@
 package br.com.erp.ecommerce.modules.purchase.dto.request;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
 public record PurchaseUpdateRequest(
         @Size(max = 255, message = "O fornecedor deve ter no máximo 255 caracteres.")
@@ -18,12 +19,7 @@ public record PurchaseUpdateRequest(
         LocalDateTime dataCompra,
 
         @DecimalMin(value = "0.00", message = "O valor do frete não pode ser negativo.")
-        BigDecimal valorFrete,
-
-        @DecimalMin(value = "0.01", message = "O valor total deve ser maior que zero.")
-        BigDecimal valorTotal,
-
-        @NotEmpty(message = "A compra deve conter ao menos um item.")
-        List<PurchaseItemRequest> itens
+        @Digits(integer = 10, fraction = 2, message = "O valor do frete deve ter no máximo 2 casas decimais.")
+        BigDecimal valorFrete
 ) {
 }

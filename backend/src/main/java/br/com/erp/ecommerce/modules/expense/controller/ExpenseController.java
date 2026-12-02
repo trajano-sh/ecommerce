@@ -5,6 +5,7 @@ import br.com.erp.ecommerce.modules.expense.dto.request.ExpenseRequest;
 import br.com.erp.ecommerce.modules.expense.dto.request.ExpenseUpdateRequest;
 import br.com.erp.ecommerce.modules.expense.dto.response.ExpenseResponse;
 import br.com.erp.ecommerce.modules.expense.dto.response.ExpenseStatisticsResponse;
+import br.com.erp.ecommerce.modules.expense.dto.response.PartnerExpenseReportResponse;
 import br.com.erp.ecommerce.modules.expense.service.ExpenseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
 
 @RestController
 @RequiredArgsConstructor
@@ -47,7 +50,12 @@ public class ExpenseController {
     }
 
     @GetMapping("/estatisticas")
-    public ResponseEntity<ExpenseStatisticsResponse> sum(){
+    public ResponseEntity<ExpenseStatisticsResponse> sum() {
         return ResponseEntity.ok(service.getStatistics());
+    }
+
+    @GetMapping("/sociedade")
+    public ResponseEntity<PartnerExpenseReportResponse> partners(@RequestParam(required = false) LocalDate inicio, @RequestParam(required = false) LocalDate fim) {
+        return ResponseEntity.ok(service.gerarRelatorioSocios(inicio, fim));
     }
 }
