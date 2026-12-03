@@ -16,7 +16,6 @@ public record SaleResponse(
         BigDecimal valorBruto,
         BigDecimal taxaMarketplace,
         BigDecimal custoFreteVendedor,
-        LocalDate dataVenda,
-        List<SaleItemResponse> itens
+        LocalDate dataVenda
 ) {
 }

@@ -1,7 +1,12 @@
 package br.com.erp.ecommerce.modules.expense.domain.enums;
 
 public enum CategoryEnum {
-    EMBALAGEM("Embalagem"), MARKENTING_ADS("Markenting e Ads"), IMPOSTOS("Impostos"), OPERACIONAL("Operacional"), OUTROS("Outros");
+    EMBALAGEM("Embalagem"),
+    MARKENTING_ADS("Markenting e Ads"),
+    IMPOSTOS("Impostos"),
+    OPERACIONAL("Operacional"),
+    OUTROS("Outros"),
+    MERCADORIA("Mercadoria");
 
     private final String description;
 

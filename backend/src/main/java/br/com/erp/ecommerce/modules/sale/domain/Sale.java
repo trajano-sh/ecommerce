@@ -11,8 +11,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Getter
@@ -21,46 +19,46 @@ import java.util.List;
 @AllArgsConstructor
 @Table(name = "sales")
 public class Sale extends AuditableEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 150)
+    private String descricao;
+
     @Column(nullable = false)
+    private Integer quantidade = 1;
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private SaleChannelEnum canal;
 
-    @Column(unique = true, name = "codigo_por_pedido_externo")
-    private String codigoPorPedidoExterno;
+    @Column(name = "codigo_pedido_externo", unique = true)
+    private String codigoPedidoExterno;
 
     @Column(name = "nome_comprador")
     private String nomeComprador;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private SaleStatusEnum status;
 
-    @Column(nullable = false, precision = 12,scale =2)
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal valorBruto;
 
-    @Column(nullable = false, precision = 12,scale = 2)
-    private BigDecimal taxaMarketplace;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal taxaMarketplace = BigDecimal.ZERO;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal custoFreteVendedor;
+    private BigDecimal custoFreteVendedor = BigDecimal.ZERO;
 
     @Column(nullable = false)
     private LocalDate dataVenda;
 
-    @OneToMany(mappedBy = "sale",cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SaleItem> items = new ArrayList<>();
-
-    public void addItem(SaleItem item){
-        items.add(item);
-        item.setSale(this);
+    public BigDecimal getValorLiquido() {
+        return valorBruto
+                .subtract(taxaMarketplace)
+                .subtract(custoFreteVendedor);
     }
-
-    public void deleteItem(SaleItem item){
-        items.remove(item);
-        item.setSale(null);
-    }
-
 }

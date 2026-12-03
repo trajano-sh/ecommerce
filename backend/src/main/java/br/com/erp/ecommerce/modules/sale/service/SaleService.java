@@ -6,13 +6,11 @@ import br.com.erp.ecommerce.core.util.PageResponse;
 import br.com.erp.ecommerce.modules.product.domain.Product;
 import br.com.erp.ecommerce.modules.product.repository.ProductRepository;
 import br.com.erp.ecommerce.modules.sale.domain.Sale;
-import br.com.erp.ecommerce.modules.sale.domain.SaleItem;
 import br.com.erp.ecommerce.modules.sale.domain.enums.SaleStatusEnum;
 import br.com.erp.ecommerce.modules.sale.dto.request.SaleItemRequest;
 import br.com.erp.ecommerce.modules.sale.dto.request.SaleRequest;
 import br.com.erp.ecommerce.modules.sale.dto.request.SaleUpdateRequest;
 import br.com.erp.ecommerce.modules.sale.dto.response.SaleResponse;
-import br.com.erp.ecommerce.modules.sale.mapper.SaleItemMapper;
 import br.com.erp.ecommerce.modules.sale.mapper.SaleMapper;
 import br.com.erp.ecommerce.modules.sale.repository.SaleRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,9 +27,7 @@ import java.util.Comparator;
 public class SaleService {
 
     private final SaleRepository saleRepository;
-    private final ProductRepository productRepository;
     private final SaleMapper mapper;
-    private final SaleItemMapper saleItemMapper;
 
     @Transactional
     public SaleResponse create(SaleRequest request) {
