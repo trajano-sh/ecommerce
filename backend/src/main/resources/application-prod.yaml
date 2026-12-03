@@ -1,0 +1,7 @@
+spring:
+  config:
+    import: optional:file:.env.prod[.properties]
+  jpa:
+    show-sql: false
+  flyway:
+    clean-disabled: true

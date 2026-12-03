@@ -10,12 +10,19 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record SaleRequest(
+        @NotBlank(message = "A descrição da venda é obrigatória")
+        @Size(max = 150, message = "A descrição deve ter no máximo 150 caracteres")
+        String descricao,
+
+        @NotNull(message = "A quantidade é obrigatória")
+        @Positive(message = "A quantidade deve ser maior que zero")
+        Integer quantidade,
+
         @NotNull(message = "O canal de venda é obrigatório")
         SaleChannelEnum canal,
 
-        @NotBlank(message = "O código do pedido externo é obrigatório")
         @Size(max = 100, message = "O código do pedido deve ter no máximo 100 caracteres")
-        String codigoPorPedidoExterno,
+        String codigoPedidoExterno,
 
         @Size(max = 150, message = "O nome do comprador deve ter no máximo 150 caracteres")
         String nomeComprador,
@@ -27,20 +34,14 @@ public record SaleRequest(
         @DecimalMin(value = "0.01", message = "O valor bruto deve ser maior que zero")
         BigDecimal valorBruto,
 
-        @NotNull(message = "A taxa do marketplace é obrigatória")
         @PositiveOrZero(message = "A taxa do marketplace não pode ser negativa")
         BigDecimal taxaMarketplace,
 
-        @NotNull(message = "O custo de frete do vendedor é obrigatório")
         @PositiveOrZero(message = "O custo de frete do vendedor não pode ser negativo")
         BigDecimal custoFreteVendedor,
 
         @NotNull(message = "A data da venda é obrigatória")
         @PastOrPresent(message = "A data da venda não pode ser no futuro")
-        LocalDate dataVenda,
-
-        @NotEmpty(message = "A venda deve conter ao menos um item")
-        @Valid
-        List<SaleItemRequest> itens
+        LocalDate dataVenda
 ) {
 }

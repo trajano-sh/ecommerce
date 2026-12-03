@@ -9,13 +9,16 @@ import java.util.List;
 
 public record SaleResponse(
         Long id,
-        String codigoPorPedidoExterno,
+        String descricao,
+        Integer quantidade,
+        String codigoPedidoExterno,
         SaleChannelEnum canal,
         String nomeComprador,
         SaleStatusEnum status,
         BigDecimal valorBruto,
         BigDecimal taxaMarketplace,
         BigDecimal custoFreteVendedor,
+        BigDecimal valorLiquido,
         LocalDate dataVenda
 ) {
 }

@@ -1,11 +1,14 @@
 spring:
-  config:
-    import: optional:file:.env[.properties]
+  profiles:
+    default: local
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASS}
     driver-class-name: org.postgresql.Driver
+
+  flyway:
+    enabled: true
 
   jpa:
     hibernate:
@@ -13,7 +16,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
 
 jwt:
   secret: ${JWT_SECRET}

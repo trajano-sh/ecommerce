@@ -2,19 +2,23 @@ package br.com.erp.ecommerce.modules.sale.dto.request;
 
 import br.com.erp.ecommerce.modules.sale.domain.enums.SaleChannelEnum;
 import br.com.erp.ecommerce.modules.sale.domain.enums.SaleStatusEnum;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.PastOrPresent;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record SaleUpdateRequest(
+        @Size(max = 150, message = "A descrição deve ter no máximo 150 caracteres")
+        @Pattern(regexp = "(?s).*\\S.*", message = "A descrição não pode ficar em branco")
+        String descricao,
+
+        @Positive(message = "A quantidade deve ser maior que zero")
+        Integer quantidade,
+
         SaleChannelEnum canal,
 
         @Size(max = 100, message = "O código do pedido deve ter no máximo 100 caracteres")
-        String codigoPorPedidoExterno,
+        String codigoPedidoExterno,
 
         @Size(max = 150, message = "O nome do comprador deve ter no máximo 150 caracteres")
         String nomeComprador,

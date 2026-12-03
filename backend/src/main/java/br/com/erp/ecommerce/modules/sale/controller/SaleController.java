@@ -1,7 +1,6 @@
 package br.com.erp.ecommerce.modules.sale.controller;
 
 import br.com.erp.ecommerce.core.util.PageResponse;
-import br.com.erp.ecommerce.modules.sale.dto.request.SaleItemRequest;
 import br.com.erp.ecommerce.modules.sale.dto.request.SaleRequest;
 import br.com.erp.ecommerce.modules.sale.dto.request.SaleUpdateRequest;
 import br.com.erp.ecommerce.modules.sale.dto.response.SaleResponse;
@@ -25,11 +24,6 @@ public class SaleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
-    @PostMapping("/{saleId}/itens/produtos/{productId}")
-    public ResponseEntity<SaleResponse> createItem(@PathVariable Long saleId, @PathVariable Long productId, @RequestBody @Valid SaleItemRequest request) {
-        return ResponseEntity.ok(service.addSaleItem(saleId, productId, request));
-    }
-
     @GetMapping("/{saleId}")
     public ResponseEntity<SaleResponse> findById(@PathVariable Long saleId) {
         return ResponseEntity.ok(service.findById(saleId));
@@ -41,7 +35,7 @@ public class SaleController {
     }
 
     @PutMapping("/{saleId}")
-    public ResponseEntity<SaleResponse> update(@PathVariable Long saleId, @RequestBody SaleUpdateRequest request) {
+    public ResponseEntity<SaleResponse> update(@PathVariable Long saleId, @RequestBody @Valid SaleUpdateRequest request) {
         return ResponseEntity.ok(service.update(saleId, request));
     }
 

@@ -18,3 +18,10 @@ ALTER TABLE expenses ADD CONSTRAINT expenses_categoria_check
         'OUTROS',
         'MERCADORIA'
     ));
+ALTER TABLE sales DROP CONSTRAINT sales_canal_check;
+ALTER TABLE sales ADD CONSTRAINT sales_canal_check
+    CHECK (canal IN ('SHOPEE', 'MERCADO_LIVRE', 'DIRETO', 'TIK_TOK_SHOP'));
+
+ALTER TABLE sales DROP CONSTRAINT sales_status_check;
+ALTER TABLE sales ADD CONSTRAINT sales_status_check
+    CHECK (status IN ('PENDENTE', 'PAGO', 'ENVIADO', 'ENTREGUE', 'CANCELADO', 'DEVOLVIDO'));
