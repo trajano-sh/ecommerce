@@ -56,6 +56,6 @@ public class ExpenseController {
 
     @GetMapping("/sociedade")
     public ResponseEntity<PartnerExpenseReportResponse> partners(@RequestParam(required = false) LocalDate inicio, @RequestParam(required = false) LocalDate fim) {
-        return ResponseEntity.ok(service.gerarRelatorioSocios(inicio, fim));
+        return ResponseEntity.ok(service.generateReport(inicio, fim));
     }
 }

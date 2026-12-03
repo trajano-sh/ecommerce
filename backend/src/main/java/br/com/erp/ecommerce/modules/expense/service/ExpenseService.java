@@ -46,7 +46,7 @@ public class ExpenseService {
         return new ExpenseStatisticsResponse(normalizeScale(statistics.getSum()), normalizeScale(statistics.getAvg()), normalizeScale(statistics.getMin()), normalizeScale(statistics.getMax()));
     }
 
-    public PartnerExpenseReportResponse gerarRelatorioSocios(LocalDate inicio, LocalDate fim) {
+    public PartnerExpenseReportResponse generateReport(LocalDate inicio, LocalDate fim) {
         boolean filtroAplicado = inicio != null && fim != null;
 
         List<PartnerProjection> projecoes = filtroAplicado
