@@ -2,4 +2,4 @@ spring:
   config:
     import: optional:file:.env.local[.properties]
   jpa:
-    show-sql: true
+    show-sql: false
