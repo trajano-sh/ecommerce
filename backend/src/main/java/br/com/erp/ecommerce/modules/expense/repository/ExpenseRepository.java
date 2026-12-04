@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -47,4 +48,11 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
                 GROUP BY u.id, u.nome
             """)
     List<PartnerProjection> buscarDadosSociosPorPeriodo(@Param("inicio") LocalDate start, @Param("fim") LocalDate end);
+
+    @Query("""
+        select coalesce(sum(e.valor), 0)
+        from Expense e
+        where e.dataGasto between :inicio and :fim
+        """)
+    BigDecimal totalBetween(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

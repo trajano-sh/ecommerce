@@ -19,22 +19,22 @@ public class AdminConfig implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${admin.name:Administrador}")
+    @Value("${admin.name}")
     private String name;
 
-    @Value("${admin.email:}")
+    @Value("${admin.email}")
     private String email;
 
-    @Value("${admin.password:}")
+    @Value("${admin.password}")
     private String password;
 
-    @Value("${admin.socio.name:Administrador Sócio}")
+    @Value("${admin.socio.name}")
     private String nameSocio;
 
-    @Value("${admin.socio.email:}")
+    @Value("${admin.socio.email}")
     private String emailSocio;
 
-    @Value("${admin.socio.password:}")
+    @Value("${admin.socio.password}")
     private String passwordSocio;
 
     @Override

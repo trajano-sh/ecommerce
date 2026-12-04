@@ -10,6 +10,7 @@ import br.com.erp.ecommerce.modules.expense.service.ExpenseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +35,7 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponse<ExpenseResponse>> findById(@PageableDefault Pageable pageable) {
+    public ResponseEntity<PageResponse<ExpenseResponse>> findById(@PageableDefault(sort = "dataGasto", direction = Sort.Direction.DESC, size = 20) Pageable pageable) {
         return ResponseEntity.ok(service.listAll(pageable));
     }
 
